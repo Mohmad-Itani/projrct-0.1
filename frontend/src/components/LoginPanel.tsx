@@ -1,13 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { api } from "../api";
+import { LanguagePicker } from "../localization";
 import type { LoginSession } from "../types";
 
 export default function LoginPanel({
   onAuthenticated,
-  onError,
 }: {
   onAuthenticated: (session: LoginSession) => void;
-  onError: (message: string) => void;
 }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -36,7 +35,6 @@ export default function LoginPanel({
             ? error.message
             : "Authentication failed.";
       setMessage(text);
-      onError(text);
     } finally {
       setBusy(false);
     }
@@ -55,6 +53,7 @@ export default function LoginPanel({
               private by design
             </p>
           </div>
+          <LanguagePicker className="login-language-picker" />
         </div>
         <p className="eyebrow">{setupMode ? "FIRST-TIME SETUP" : "LOCAL WORKSPACE"}</p>
         <h1 className="mt-2 text-3xl font-semibold tracking-tight">
@@ -107,6 +106,20 @@ export default function LoginPanel({
           type="button"
         >
           {setupMode ? "Return to sign in" : "First time here? Set up the owner account"}
+        </button>
+        <button
+          className="mt-3 w-full rounded-lg border border-slate-200 py-3 text-sm font-medium text-slate-600 transition hover:border-jade-500 hover:text-jade-600"
+          onClick={() => {
+            onAuthenticated({
+              user_id: "00000000-0000-4000-8000-000000000001",
+              username: "demo",
+              permissions_bitmask: -1,
+              session_token: "demo-session",
+            });
+          }}
+          type="button"
+        >
+          Skip sign-in · Explore demo
         </button>
         <div className="mt-10 flex items-center justify-center gap-2 text-[11px] text-slate-400">
           <span className="secure-dot" />

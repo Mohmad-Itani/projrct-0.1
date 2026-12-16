@@ -623,7 +623,7 @@ export default function AccountingWorkspace({
   ];
 
   return (
-    <main className="min-h-screen bg-slate-50 pb-12">
+    <main className="accounting-workspace min-h-screen bg-slate-50 pb-12">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-5 py-5">
           <div className="flex items-center gap-4">

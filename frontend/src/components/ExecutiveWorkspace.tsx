@@ -276,7 +276,7 @@ export default function ExecutiveWorkspace({ session, onBackToClients }: { sessi
   const latest = snapshot?.daily_rollups[0];
   const empty = !loading && snapshot?.daily_rollups.length === 0;
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-6 md:px-8">
+    <main className="executive-workspace min-h-screen bg-slate-50 px-4 py-6 md:px-8">
       <div className="mx-auto max-w-7xl">
         <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
           <div><button className="mb-3 text-sm text-teal-800 hover:underline" onClick={onBackToClients} type="button">← Back to workspace</button><p className="eyebrow">WABI · EXECUTIVE INTELLIGENCE</p><h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-900">Business command center</h1><p className="mt-2 text-sm text-slate-500">Local analytics over signed, encrypted business records. Amounts are represented in USD micros.</p></div>
@@ -319,6 +319,6 @@ export default function ExecutiveWorkspace({ session, onBackToClients }: { sessi
           <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[760px] text-left text-sm"><thead className="border-b border-slate-200 text-xs uppercase text-slate-500"><tr><th className="py-3">Date</th><th>Business</th><th>Gross revenue</th><th>Net revenue</th><th>Product + BOM COGS</th><th>Operating income</th></tr></thead><tbody>{snapshot?.daily_rollups.map((row) => <tr className="border-b border-slate-100" key={`${row.rollup_date_int}-${row.business_dimension}`}><td className="py-3">{String(row.rollup_date_int)}</td><td>{row.business_dimension.replaceAll("_", " ")}</td><td>{money(row.revenue_gross_micros)}</td><td>{money(row.revenue_net_micros)}</td><td>{money(row.cogs_product_micros + row.cogs_backbar_bom_micros)}</td><td className="font-semibold">{money(row.net_operating_income_micros)}</td></tr>)}</tbody></table>{!snapshot?.daily_rollups.length && <p className="py-8 text-center text-sm text-slate-500">No rollup rows are available.</p>}</div>
         </section>
       </div>
-    </div>
+    </main>
   );
 }

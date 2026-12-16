@@ -2389,16 +2389,16 @@ impl AccountingEngine {
         let withholding_account = self.account_uuid_by_code_tx(&transaction, "2120")?;
         let mut lines = Vec::new();
         if net > 0 {
-            lines.push(debit_line(&category_account, cost_center.clone(), net));
+            lines.push(debit_line(&category_account, cost_center.as_deref(), net));
         }
         if tax > 0 {
-            lines.push(debit_line(&input_tax_account, cost_center.clone(), tax));
+            lines.push(debit_line(&input_tax_account, cost_center.as_deref(), tax));
         }
         if total > 0 {
-            lines.push(credit_line(&ap_account, cost_center.clone(), total));
+            lines.push(credit_line(&ap_account, cost_center.as_deref(), total));
         }
         if withholding > 0 {
-            lines.push(credit_line(&withholding_account, cost_center.clone(), withholding));
+            lines.push(credit_line(&withholding_account, cost_center.as_deref(), withholding));
         }
         let journal = self.post_journal_tx(
             &transaction,
@@ -2697,7 +2697,7 @@ impl AccountingEngine {
             push_signed_line(&mut lines, &revenue_account, None, -i128::from(taxable))?;
             push_signed_line(&mut lines, &tax_account, None, -i128::from(tax))?;
         }
-        let cogs: i64 =         transaction.query_row(
+        let cogs: i64 = transaction.query_row(
             "SELECT COALESCE(SUM(historical_cogs_micros), 0)
              FROM wabi_invoice_lines WHERE invoice_uuid = ?1",
             [invoice_uuid],
@@ -2720,7 +2720,8 @@ impl AccountingEngine {
                 reversed_journal_uuid: None,
             },
             actor_user_uuid,
-        )
+        )?;
+        Ok(journal)
     }
 
     pub fn post_inventory_movement(
@@ -3008,12 +3009,12 @@ impl AccountingEngine {
                 lines: vec![
                     debit_line(
                         &fixed_asset_account,
-                        input.cost_center_uuid.clone(),
+                        input.cost_center_uuid.as_deref(),
                         acquisition_cost,
                     ),
                     credit_line(
                         &ap_account,
-                        input.cost_center_uuid.clone(),
+                        input.cost_center_uuid.as_deref(),
                         acquisition_cost,
                     ),
                 ],
@@ -3191,8 +3192,8 @@ impl AccountingEngine {
                     source_document_uuid: depreciation_uuid.clone(),
                     narration: format!("Monthly depreciation: {asset_tag}"),
                     lines: vec![
-                        debit_line(&expense_account, cost_center.clone(), amount),
-                        credit_line(&contra_account, cost_center.clone(), amount),
+                        debit_line(&expense_account, cost_center.as_deref(), amount),
+                        credit_line(&contra_account, cost_center.as_deref(), amount),
                     ],
                     reversed_journal_uuid: None,
                 },

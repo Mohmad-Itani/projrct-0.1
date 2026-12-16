@@ -340,7 +340,7 @@ pub struct StocktakeLine {
     pub counted_qty_micros: Option<i64>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AnomalyAlert {
     pub alert_uuid: String,
     pub service_uuid: String,

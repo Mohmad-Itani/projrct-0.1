@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
+import { LocalizationProvider } from "./localization";
 import "./styles.css";
 
 const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
@@ -11,6 +12,8 @@ colorScheme.addEventListener("change", (event) => {
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <App />
+    <LocalizationProvider>
+      <App />
+    </LocalizationProvider>
   </React.StrictMode>,
 );

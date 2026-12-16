@@ -14,7 +14,7 @@
 
 body {
   margin: 0;
-  min-width: 360px;
+  min-width: 320px;
   min-height: 100vh;
   color: #17212a;
   background:
@@ -180,7 +180,12 @@ select:focus-visible {
 .workspace-content {
   display: grid;
   gap: 22px;
+  min-width: 0;
   padding: 28px clamp(20px, 4vw, 56px) 48px;
+}
+
+.workspace-content > * {
+  min-width: 0;
 }
 
 .metric-row {
@@ -1072,6 +1077,107 @@ select:focus-visible {
   box-shadow: 0 5px 17px rgba(20, 35, 40, 0.09);
 }
 
+.language-picker {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 0 10px;
+  color: #64716e;
+  font-size: 11px;
+}
+
+.language-picker select {
+  min-width: 76px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.dark .language-picker {
+  border-color: rgba(148, 163, 184, 0.16);
+  background: #18232b;
+  color: #c9d4d0;
+}
+
+.desktop-language-picker {
+  position: fixed;
+  z-index: 10;
+  right: 70px;
+  bottom: 23px;
+}
+
+.login-language-picker {
+  margin-inline-start: auto;
+}
+
+.mobile-language-picker {
+  width: 100%;
+  justify-content: space-between;
+}
+
+html[dir="rtl"] body {
+  direction: rtl;
+}
+
+html[dir="rtl"] .sidebar {
+  border-right: 0;
+  border-left: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+html[dir="rtl"].dark .sidebar {
+  border-left-color: rgba(148, 163, 184, 0.12);
+}
+
+html[dir="rtl"] .nav-item,
+html[dir="rtl"] .mobile-more-item,
+html[dir="rtl"] .inventory-row {
+  text-align: right;
+}
+
+html[dir="rtl"] .text-left {
+  text-align: right;
+}
+
+html[dir="rtl"] .text-right {
+  text-align: left;
+}
+
+html[dir="rtl"] :is(.font-mono, code, pre) {
+  direction: ltr;
+  text-align: left;
+}
+
+html[dir="rtl"] :is(input[type="email"], input[type="number"], input[type="date"], input[type="datetime-local"], input[type="time"], input[inputmode="decimal"]) {
+  direction: ltr;
+  text-align: left;
+}
+
+html[dir="rtl"] :is(.schedule-timeline-scroll, .schedule-timeline, .schedule-time-ruler) {
+  direction: ltr;
+}
+
+html[dir="rtl"] :is(.accounting-workspace, .executive-workspace) svg {
+  direction: ltr;
+}
+
+html[dir="rtl"] .signout-button {
+  right: auto;
+  left: 24px;
+  transform: scaleX(-1);
+}
+
+html[dir="rtl"] .desktop-language-picker {
+  right: auto;
+  left: 70px;
+}
+
 .revenue-tabbar {
   display: flex;
   gap: 7px;
@@ -1136,35 +1242,22 @@ select:focus-visible {
 
 @media (max-width: 900px) {
   .workspace-grid {
-    grid-template-columns: 68px minmax(0, 1fr);
+    grid-template-columns: 200px minmax(0, 1fr);
   }
 
   .sidebar {
-    align-items: center;
-    padding-right: 10px;
-    padding-left: 10px;
-  }
-
-  .sidebar .brand-lockup > div:not(.brand-mark),
-  .sidebar-label,
-  .nav-item:not(.nav-item-active),
-  .sidebar-bottom p,
-  .secure-indicator span:last-child {
-    display: none;
+    padding-right: 12px;
+    padding-left: 12px;
   }
 
   .nav-item {
-    justify-content: center;
-    padding: 11px 0;
-    font-size: 0;
+    gap: 9px;
+    padding: 10px;
+    font-size: 12px;
   }
 
   .nav-item span {
     font-size: 17px;
-  }
-
-  .secure-indicator {
-    justify-content: center;
   }
 }
 
@@ -1189,7 +1282,7 @@ select:focus-visible {
 
   .workspace-content {
     gap: 15px;
-    padding: 17px 12px 32px;
+    padding: 17px 12px calc(96px + env(safe-area-inset-bottom));
   }
 
   .metric-row {
@@ -1254,6 +1347,101 @@ select:focus-visible {
 
   .login-card {
     padding: 26px 22px;
+  }
+
+  .mobile-workspace-nav {
+    position: fixed;
+    z-index: 40;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    min-height: calc(64px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(148, 163, 184, 0.2);
+    background: rgba(248, 250, 249, 0.94);
+    padding: 6px 6px env(safe-area-inset-bottom);
+    backdrop-filter: blur(18px);
+  }
+
+  .mobile-nav-item {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: #788680;
+    font-size: 10px;
+    font-weight: 550;
+  }
+
+  .mobile-nav-item span {
+    font-size: 17px;
+    line-height: 1;
+  }
+
+  .mobile-nav-item-active {
+    background: rgba(53, 169, 130, 0.11);
+    color: #258765;
+  }
+
+  .mobile-more-menu {
+    position: fixed;
+    z-index: 41;
+    right: 12px;
+    bottom: calc(72px + env(safe-area-inset-bottom));
+    left: 12px;
+    display: grid;
+    gap: 4px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 16px;
+    background: #fff;
+    padding: 8px;
+    box-shadow: 0 18px 50px rgba(20, 35, 40, 0.2);
+  }
+
+  .mobile-more-item {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    padding: 0 12px;
+    color: #42514b;
+    font-size: 13px;
+    text-align: left;
+  }
+
+  .mobile-more-item[aria-current="page"] {
+    background: rgba(53, 169, 130, 0.11);
+    color: #258765;
+    font-weight: 650;
+  }
+
+  .signout-button {
+    display: none;
+  }
+
+  .desktop-language-picker {
+    display: none;
+  }
+
+  .toast {
+    bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+
+  .accounting-workspace {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  .executive-workspace {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
 }
 
@@ -1902,4 +2090,169 @@ select:focus-visible {
   .waiting-room-screen {
     padding: 22px 16px;
   }
+}
+
+.mobile-workspace-nav {
+  display: none;
+}
+
+@media (max-width: 680px) {
+  .mobile-workspace-nav {
+    display: grid;
+  }
+}
+
+.dark .mobile-workspace-nav {
+  border-color: rgba(148, 163, 184, 0.13);
+  background: rgba(16, 23, 29, 0.94);
+}
+
+.dark .mobile-nav-item {
+  color: #a4b1ad;
+}
+
+.dark .mobile-nav-item-active,
+.dark .mobile-more-item[aria-current="page"] {
+  color: #88d7bc;
+}
+
+.dark .mobile-more-menu {
+  border-color: rgba(148, 163, 184, 0.13);
+  background: #10171d;
+}
+
+.dark .mobile-more-item {
+  color: #c9d4d0;
+}
+
+.mobile-more-item-signout {
+  margin-top: 4px;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 0;
+  padding-top: 4px;
+}
+
+.dark .mobile-more-item-signout {
+  border-color: rgba(148, 163, 184, 0.13);
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) {
+  background: #0b1014;
+  color: #e8efec;
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) :is(.bg-white) {
+  background-color: #10171d;
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) :is(.bg-slate-50) {
+  background-color: #111b20;
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) :is(.bg-slate-100) {
+  background-color: #18232b;
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) :is(.bg-slate-200) {
+  background-color: #26333a;
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) :is(.text-slate-950, .text-slate-900) {
+  color: #e8efec;
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) .text-slate-800 {
+  color: #d3dcd8;
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) :is(.text-slate-700, .text-slate-600) {
+  color: #b6c4be;
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) .text-slate-500 {
+  color: #94a29d;
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) .text-slate-400 {
+  color: #84928d;
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) .border-slate-100 {
+  border-color: rgba(148, 163, 184, 0.1);
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) :is(.border-slate-200, .border-slate-300) {
+  border-color: rgba(148, 163, 184, 0.17);
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) :is(.border-emerald-200, .border-rose-200) {
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.12);
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) .bg-emerald-100 {
+  background-color: rgba(16, 185, 129, 0.2);
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) .text-emerald-800 {
+  color: #6ee7b7;
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) .text-emerald-700 {
+  color: #86efac;
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) .text-emerald-900 {
+  color: #a7f3d0;
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) .bg-rose-50 {
+  background-color: rgba(244, 63, 94, 0.12);
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) .bg-rose-100 {
+  background-color: rgba(244, 63, 94, 0.2);
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) .text-rose-700 {
+  color: #fda4af;
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) .text-rose-800 {
+  color: #fda4af;
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.12);
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) .bg-amber-100 {
+  background-color: rgba(245, 158, 11, 0.2);
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) .text-amber-800 {
+  color: #fcd34d;
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) .text-amber-700 {
+  color: #fbbf24;
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) .text-amber-900 {
+  color: #fde68a;
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) .bg-orange-50 {
+  background-color: rgba(249, 115, 22, 0.12);
+}
+
+.dark :is(.pos-workspace, .accounting-workspace, .executive-workspace) .text-orange-800 {
+  color: #fdba74;
+}
+
+.dark .executive-workspace .text-teal-800 {
+  color: #5eead4;
 }

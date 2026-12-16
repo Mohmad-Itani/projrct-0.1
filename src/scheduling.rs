@@ -162,7 +162,7 @@ struct Resource {
     working_hours: Vec<WorkingHours>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct StageResources {
     #[serde(default)]

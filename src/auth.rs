@@ -6,7 +6,7 @@ use argon2::{
     Algorithm, Argon2, Params, Version,
 };
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
-use rand::{rngs::OsRng, RngCore};
+use rand::RngCore;
 use rusqlite::OptionalExtension;
 use serde::Serialize;
 use std::time::{SystemTime, UNIX_EPOCH};

@@ -1401,7 +1401,7 @@ fn decrypt_blob(
 }
 
 #[cfg(test)]
-mod tests {
+mod attachment_tests {
     use super::*;
 
     #[test]

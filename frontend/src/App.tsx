@@ -12,6 +12,7 @@ import PosWorkspace from "./components/PosWorkspace";
 import AccountingWorkspace from "./components/AccountingWorkspace";
 import RevenueWorkspace from "./components/RevenueWorkspace";
 import ExecutiveWorkspace from "./components/ExecutiveWorkspace";
+import { LanguagePicker } from "./localization";
 import type {
   BusinessMode,
   ClientSearchHit,
@@ -144,6 +145,87 @@ function GlobalCommandPalette({
   );
 }
 
+function MobileWorkspaceNav({
+  section,
+  onNavigate,
+  onSignOut,
+}: {
+  section: WorkspaceSection;
+  onNavigate: (section: WorkspaceSection) => void;
+  onSignOut: () => void;
+}) {
+  const [moreOpen, setMoreOpen] = useState(false);
+  const primarySections: Array<{ section: WorkspaceSection; label: string; icon: string }> = [
+    { section: "clients", label: "Clients", icon: "◫" },
+    { section: "scheduling", label: "Visits", icon: "◷" },
+    { section: "inventory", label: "Stock", icon: "▤" },
+    { section: "pos", label: "POS", icon: "＄" },
+  ];
+  const moreSections: Array<{ section: WorkspaceSection; label: string; icon: string }> = [
+    { section: "accounting", label: "Accounting", icon: "▧" },
+    { section: "revenue", label: "Packages & loyalty", icon: "◇" },
+    { section: "executive", label: "Executive BI", icon: "⌁" },
+  ];
+  const moreActive = moreSections.some((item) => item.section === section);
+
+  useEffect(() => setMoreOpen(false), [section]);
+
+  return (
+    <nav aria-label="Workspace navigation" className="mobile-workspace-nav">
+      {moreOpen && (
+        <div aria-label="More navigation and account" className="mobile-more-menu" id="mobile-more-menu">
+          {moreSections.map((item) => (
+            <button
+              aria-current={section === item.section ? "page" : undefined}
+              className="mobile-more-item"
+              key={item.section}
+              onClick={() => onNavigate(item.section)}
+              type="button"
+            >
+              <span aria-hidden="true">{item.icon}</span>
+              {item.label}
+            </button>
+          ))}
+          <LanguagePicker className="mobile-language-picker" />
+          <button
+            className="mobile-more-item mobile-more-item-signout"
+            onClick={() => {
+              setMoreOpen(false);
+              onSignOut();
+            }}
+            type="button"
+          >
+            <span aria-hidden="true">↗</span>
+            Sign out
+          </button>
+        </div>
+      )}
+      {primarySections.map((item) => (
+        <button
+          aria-current={section === item.section ? "page" : undefined}
+          className={`mobile-nav-item${section === item.section ? " mobile-nav-item-active" : ""}`}
+          key={item.section}
+          onClick={() => onNavigate(item.section)}
+          type="button"
+        >
+          <span aria-hidden="true">{item.icon}</span>
+          {item.label}
+        </button>
+      ))}
+      <button
+        aria-controls="mobile-more-menu"
+        aria-expanded={moreOpen}
+        className={`mobile-nav-item${moreActive ? " mobile-nav-item-active" : ""}`}
+        onClick={() => setMoreOpen((open) => !open)}
+        type="button"
+      >
+        <span aria-hidden="true">···</span>
+        More
+      </button>
+    </nav>
+  );
+}
+
 function displayError(error: unknown): string {
   if (typeof error === "string") return error;
   if (error instanceof Error) return error.message;
@@ -151,6 +233,16 @@ function displayError(error: unknown): string {
     return String((error as { code: unknown }).code);
   }
   return "The request could not be completed.";
+}
+
+function ToastMessage({ message, onDismiss }: { message: string; onDismiss: () => void }) {
+  if (!message) return null;
+  return (
+    <div className="toast" role="status">
+      <span>{message}</span>
+      <button aria-label="Dismiss" onClick={onDismiss} type="button">×</button>
+    </div>
+  );
 }
 
 function formatCurrency(minorUnits: number): string {
@@ -358,22 +450,32 @@ function ClientWorkspace({
   }, [fetchPage]);
 
   useEffect(() => {
+    let active = true;
     const cleanQuery = sanitizeText(query.trim(), 100);
     if (!cleanQuery) {
       setSearchHits([]);
       setSearchError("");
-      return;
+      return () => {
+        active = false;
+      };
     }
     const timer = window.setTimeout(() => {
       api
         .search(session.session_token, cleanQuery)
         .then((hits) => {
-          setSearchHits(hits);
-          setSearchError("");
+          if (active) {
+            setSearchHits(hits);
+            setSearchError("");
+          }
         })
-        .catch((error: unknown) => setSearchError(displayError(error)));
+        .catch((error: unknown) => {
+          if (active) setSearchError(displayError(error));
+        });
     }, 140);
-    return () => window.clearTimeout(timer);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
   }, [query, session.session_token]);
 
   const virtualRows = useMemo(
@@ -403,7 +505,8 @@ function ClientWorkspace({
   async function openHit(hit: ClientSearchHit) {
     try {
       const client = await api.client(session.session_token, hit.client_id);
-      if (client) setSelected(client);
+      if (!client) throw new Error("This client is no longer available.");
+      setSelected(client);
       setQuery("");
     } catch (error) {
       setSearchError(displayError(error));
@@ -414,26 +517,25 @@ function ClientWorkspace({
     void api
       .client(session.session_token, clientId)
       .then((client) => {
-        if (client) {
-          setClients((current) => {
-            const withoutClient = current.filter(
-              (existing) => existing.client_id !== client.client_id,
-            );
-            const insertAt = withoutClient.findIndex(
-              (existing) =>
-                client.full_name.localeCompare(existing.full_name, undefined, {
-                  sensitivity: "base",
-                }) < 0,
-            );
-            if (insertAt < 0) return [...withoutClient, client];
-            return [
-              ...withoutClient.slice(0, insertAt),
-              client,
-              ...withoutClient.slice(insertAt),
-            ];
-          });
-          setSelected(client);
-        }
+        if (!client) throw new Error("The new client was created but could not be loaded.");
+        setClients((current) => {
+          const withoutClient = current.filter(
+            (existing) => existing.client_id !== client.client_id,
+          );
+          const insertAt = withoutClient.findIndex(
+            (existing) =>
+              client.full_name.localeCompare(existing.full_name, undefined, {
+                sensitivity: "base",
+              }) < 0,
+          );
+          if (insertAt < 0) return [...withoutClient, client];
+          return [
+            ...withoutClient.slice(0, insertAt),
+            client,
+            ...withoutClient.slice(insertAt),
+          ];
+        });
+        setSelected(client);
       })
       .catch((error: unknown) => setListError(displayError(error)));
   }
@@ -706,9 +808,11 @@ export default function App() {
         .rfmMessages(session.session_token)
         .then((messages: RfmWorkerMessage[]) => {
           const failure = messages.find((message) => "Failed" in message);
-          if (failure && "Failed" in failure) setToast(failure.Failed.reason);
+          if (active && failure && "Failed" in failure) setToast(failure.Failed.reason);
         })
-        .catch((error: unknown) => setToast(displayError(error)));
+        .catch((error: unknown) => {
+          if (active) setToast(displayError(error));
+        });
     }, 30_000);
     return () => {
       active = false;
@@ -720,6 +824,9 @@ export default function App() {
     if (session) {
       try {
         await api.logout(session.session_token);
+        setToast("");
+      } catch (error) {
+        setToast(displayError(error));
       } finally {
         setSession(null);
       }
@@ -732,10 +839,15 @@ export default function App() {
 
   if (!session) {
     return (
-      <LoginPanel
-        onAuthenticated={setSession}
-        onError={setToast}
-      />
+      <>
+        <LoginPanel
+          onAuthenticated={(authenticatedSession) => {
+            setToast("");
+            setSession(authenticatedSession);
+          }}
+        />
+        <ToastMessage message={toast} onDismiss={() => setToast("")} />
+      </>
     );
   }
 
@@ -789,15 +901,12 @@ export default function App() {
           session={session}
         />
       )}
-      <button className="signout-button" onClick={() => void signOut()} title="Sign out">
+      <LanguagePicker className="desktop-language-picker" />
+      <MobileWorkspaceNav onNavigate={setSection} onSignOut={() => void signOut()} section={section} />
+      <button aria-label="Sign out" className="signout-button" onClick={() => void signOut()} title="Sign out">
         ↗
       </button>
-      {toast && (
-        <div className="toast" role="status">
-          <span>{toast}</span>
-          <button aria-label="Dismiss" onClick={() => setToast("")}>×</button>
-        </div>
-      )}
+      <ToastMessage message={toast} onDismiss={() => setToast("")} />
       </div>
       {privacyBlurred && (
         <div className="privacy-cover" role="alertdialog" aria-modal="true" aria-label="Privacy screen active">

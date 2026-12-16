@@ -158,10 +158,14 @@ export default function RevenueWorkspace({
 
   async function loadWallets(event: React.FormEvent) {
     event.preventDefault(); setBusy(true); setError("");
+    setWallets([]);
+    setLoyalty(null);
     try {
       setWallets(await api.clientPackageWallets(session.session_token, clientUuid.trim()));
       try { setLoyalty(await api.revenueLoyaltyWallet(session.session_token, clientUuid.trim())); }
-      catch { setLoyalty(null); }
+      catch (reason) {
+        setError(`Loyalty balance unavailable: ${reason instanceof Error ? reason.message : String(reason)}`);
+      }
     }
     catch (reason) { setError(reason instanceof Error ? reason.message : String(reason)); }
     finally { setBusy(false); }
@@ -300,7 +304,7 @@ export default function RevenueWorkspace({
   ] as const;
 
   return (
-    <div className="min-h-screen">
+    <div className="workspace-grid">
       <aside className="sidebar">
         <div className="brand-lockup"><div className="brand-mark">w</div><div><p className="font-semibold tracking-tight">wabi</p><p className="text-[10px] uppercase tracking-[0.2em] text-slate-400">{businessMode} workspace</p></div></div>
         <div className="mt-10 space-y-1"><p className="sidebar-label">Revenue suite</p>
@@ -309,7 +313,7 @@ export default function RevenueWorkspace({
         </div>
         <div className="sidebar-bottom"><div className="secure-indicator"><span className="secure-dot"/><span>Encrypted local vault</span></div><p className="mt-4 text-xs text-slate-500">Signed in as {session.username}</p></div>
       </aside>
-      <main className="min-w-0 md:ml-[230px]">
+      <main className="min-w-0">
         <header className="workspace-header"><div><p className="eyebrow">DEFERRED REVENUE · LOYALTY · YIELD</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">Packages & Treasury</h1></div><span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800">Offline · SQLCipher</span></header>
         <nav className="revenue-tabbar" aria-label="Revenue sections">{tabs.map(([key, label]) => <button key={key} className={tab === key ? "revenue-tab revenue-tab-active" : "revenue-tab"} onClick={() => setTab(key)} type="button">{label}</button>)}</nav>
         <section className="workspace-content space-y-6">

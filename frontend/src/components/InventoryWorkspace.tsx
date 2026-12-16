@@ -471,7 +471,7 @@ export default function InventoryWorkspace({
         </div>
       </header>
 
-      <main className="workspace-content">
+      <section className="workspace-content">
         <section className="inventory-metrics">
           <article className="metric-card">
             <p className="metric-label">Active products</p>
@@ -838,7 +838,7 @@ export default function InventoryWorkspace({
             </section>
           </div>
         )}
-      </main>
+      </section>
 
       {showNewProduct && (
         <ProductDialog

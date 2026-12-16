@@ -1,4 +1,4 @@
-import { invoke } from "@tauri-apps/api/core";
+import { invoke as tauriInvoke } from "@tauri-apps/api/core";
 import type {
   BusinessMode,
   DeductStockInput,
@@ -94,6 +94,26 @@ import type {
   DemandItem,
   DemandClassification,
 } from "./types";
+
+async function invoke<T>(
+  command: string,
+  args?: Record<string, unknown>,
+): Promise<T> {
+  if (typeof window !== "undefined" && "__TAURI_INTERNALS__" in window) {
+    return tauriInvoke<T>(command, args);
+  }
+
+  const response = await fetch("/api/invoke", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ command, args: args ?? {} }),
+  });
+  if (!response.ok) {
+    const error = await response.json().catch(() => null) as { error?: string } | null;
+    throw new Error(error?.error ?? `Web API request failed (${response.status})`);
+  }
+  return await response.json() as T;
+}
 
 export const api = {
   executiveAnalytics: (sessionToken: string) =>

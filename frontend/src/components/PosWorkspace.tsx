@@ -595,7 +595,7 @@ export default function PosWorkspace({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="pos-workspace min-h-screen bg-slate-50 text-slate-900">
       <header className="workspace-header">
         <div>
           <p className="eyebrow">OFFLINE POINT OF SALE · {businessMode.toUpperCase()}</p>

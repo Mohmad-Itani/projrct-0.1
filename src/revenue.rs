@@ -1693,7 +1693,7 @@ impl RevenueEngine {
         let serial_blind_index = voucher_blind_index(&self.voucher_key, &code)?;
         let mut nonce = [0_u8; 24];
         OsRng.fill_bytes(&mut nonce);
-        let cipher = XChaCha20Poly1305::new_from_slice(&*self.voucher_key)
+        let cipher = XChaCha20Poly1305::new_from_slice(self.voucher_key.as_ref().as_slice())
             .map_err(|_| RevenueError::Integrity)?;
         let ciphertext = cipher
             .encrypt(
@@ -1842,7 +1842,7 @@ impl RevenueEngine {
         if encrypted.len() < 24 {
             return Err(RevenueError::Integrity);
         }
-        let cipher = XChaCha20Poly1305::new_from_slice(&*self.voucher_key)
+        let cipher = XChaCha20Poly1305::new_from_slice(self.voucher_key.as_ref().as_slice())
             .map_err(|_| RevenueError::Integrity)?;
         let decrypted = cipher
             .decrypt(
@@ -2691,7 +2691,7 @@ fn canonical_voucher_code(value: &str) -> Result<String, RevenueError> {
 }
 
 fn voucher_blind_index(key: &[u8; 32], serial: &str) -> Result<[u8; 32], RevenueError> {
-    let mut mac = Hmac::<Sha3_256>::new_from_slice(key).map_err(|_| RevenueError::Integrity)?;
+    let mut mac = <Hmac<Sha3_256> as HmacTrait>::new_from_slice(key).map_err(|_| RevenueError::Integrity)?;
     mac.update(b"Wabi voucher blind index v1\0");
     mac.update(serial.as_bytes());
     Ok(mac.finalize().into_bytes().into())
@@ -2725,7 +2725,7 @@ fn voucher_row_mac(
         status,
     };
     let encoded = serde_json::to_vec(&payload).map_err(|_| RevenueError::Integrity)?;
-    let mut mac = Hmac::<Sha3_256>::new_from_slice(key).map_err(|_| RevenueError::Integrity)?;
+    let mut mac = <Hmac<Sha3_256> as HmacTrait>::new_from_slice(key).map_err(|_| RevenueError::Integrity)?;
     mac.update(&encoded);
     Ok(mac.finalize().into_bytes().into())
 }
@@ -2749,7 +2749,7 @@ fn voucher_event_mac(
         timestamp_epoch_ms,
     ))
     .map_err(|_| RevenueError::Integrity)?;
-    let mut mac = Hmac::<Sha3_256>::new_from_slice(key).map_err(|_| RevenueError::Integrity)?;
+    let mut mac = <Hmac<Sha3_256> as HmacTrait>::new_from_slice(key).map_err(|_| RevenueError::Integrity)?;
     mac.update(&payload);
     Ok(mac.finalize().into_bytes().into())
 }

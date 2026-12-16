@@ -244,9 +244,10 @@ pub fn refresh_rfm_segments(
 
     let client_ids = {
         let mut statement = transaction.prepare("SELECT client_id FROM wabi_clients")?;
-        statement
+        let rows = statement
             .query_map([], |row| row.get::<_, String>(0))?
-            .collect::<Result<Vec<_>, _>>()?
+            .collect::<Result<Vec<_>, _>>()?;
+        rows
     };
     let mut histories: HashMap<String, Vec<CompletedActivity>> = client_ids
         .iter()

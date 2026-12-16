@@ -623,7 +623,7 @@ pub fn load_executive_snapshot(
             net_operating_income_micros: row.get(8)?,
             active_client_count: row.get(9)?,
             new_client_count: row.get(10)?,
-        }, row.get::<_, Vec<u8>>(11)?))?;
+        }, row.get::<_, Vec<u8>>(11)?)))?;
         let signed_rows = rows.collect::<Result<Vec<_>, _>>()?;
         signed_rows.into_iter().map(|(row, mac)| {
             let input = DailyRollupInput {
@@ -667,6 +667,7 @@ pub fn load_executive_snapshot(
         security_event_count_30d,
     })
 }
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SupplierAlternative {
     pub supplier_uuid: String,
     /// Lower-is-better criteria: cost and lead-time variance.
@@ -676,11 +677,9 @@ pub struct SupplierAlternative {
     pub freshness_score_micros: i64,
     pub quality_score_micros: i64,
 }
-                greenwood_sum += events as f64
-                    / (at_risk as f64 * (at_risk - events) as f64);
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
-            matrix[row][column] = if row == column { 1.0 } else { 0.0 }
-                - discount * transition_probabilities[row][column];
+pub struct AhpResult {
     pub criterion_weights: [f64; 4],
     pub consistency_ratio: f64,
     pub supplier_scores: Vec<(String, f64)>,
@@ -1239,7 +1238,7 @@ impl DlpGuard {
     }
 
     fn identifier_digest(&self, value: &[u8]) -> Result<[u8; 32], AnalyticsError> {
-        let mut mac = <Hmac<Sha256> as Mac>::new_from_slice(&self.audit_key)
+        let mut mac = <Hmac<Sha256> as Mac>::new_from_slice(self.audit_key.as_ref())
             .map_err(|_| AnalyticsError::InvalidInput)?;
         mac.update(value);
         Ok(mac.finalize().into_bytes().into())
@@ -1264,7 +1263,7 @@ impl DlpGuard {
         if owner_session {
             return Ok(DlpDecision::Allowed);
         }
-        let mut mac = <Hmac<Sha256> as Mac>::new_from_slice(&self.audit_key)
+        let mut mac = <Hmac<Sha256> as Mac>::new_from_slice(self.audit_key.as_ref())
             .map_err(|_| AnalyticsError::InvalidInput)?;
         mac.update(phone_number.trim().as_bytes());
         let phone_digest: [u8; 32] = mac.finalize().into_bytes().into();
@@ -1299,13 +1298,13 @@ impl DlpGuard {
         {
             return Err(AnalyticsError::InvalidInput);
         }
-        let mut fingerprint_mac = <Hmac<Sha256> as Mac>::new_from_slice(&self.audit_key)
+        let mut fingerprint_mac = <Hmac<Sha256> as Mac>::new_from_slice(self.audit_key.as_ref())
             .map_err(|_| AnalyticsError::InvalidInput)?;
         fingerprint_mac.update(query_fingerprint);
         let fingerprint = fingerprint_mac.finalize().into_bytes();
         let event_uuid = Uuid::new_v4().to_string();
         let nature_text = format!("{nature:?}");
-        let mut mac = <Hmac<Sha256> as Mac>::new_from_slice(&self.audit_key)
+        let mut mac = <Hmac<Sha256> as Mac>::new_from_slice(self.audit_key.as_ref())
             .map_err(|_| AnalyticsError::InvalidInput)?;
         mac.update(event_uuid.as_bytes());
         mac.update(user_uuid.as_bytes());
@@ -1610,9 +1609,9 @@ mod tests {
         let user = Uuid::new_v4().to_string();
         let proof = sign_report_watermark(&signing_key, &user, 1, b"financial report")
             .expect("valid watermark request");
-        assert!(verify_report_watermark(signing_key.verifying_key(), &proof, b"financial report")
+        assert!(verify_report_watermark(&signing_key.verifying_key(), &proof, b"financial report")
             .expect("verification input is valid"));
-        assert!(!verify_report_watermark(signing_key.verifying_key(), &proof, b"altered report")
+        assert!(!verify_report_watermark(&signing_key.verifying_key(), &proof, b"altered report")
             .expect("changed document is valid input"));
     }
 }

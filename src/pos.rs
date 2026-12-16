@@ -11,7 +11,7 @@ use hkdf::Hkdf;
 use num_bigint::BigUint;
 use num_traits::ToPrimitive;
 use p256::ecdsa::{signature::hazmat::PrehashVerifier, Signature, VerifyingKey};
-use rusqlite::{params, Connection, OptionalExtension, Transaction};
+use rusqlite::{params, Connection, OptionalExtension};
 use rustybuzz::{shape, Face, UnicodeBuffer};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -27,11 +27,42 @@ use thiserror::Error;
 use uuid::Uuid;
 use zeroize::Zeroizing;
 
+#[derive(Debug)]
+struct ReceiptLine {
+    description: String,
+    quantity_micros: i64,
+    unit_price_micros: i64,
+    discount_micros: i64,
+    tax_micros: i64,
+    net_micros: i64,
+}
+
+#[derive(Debug)]
+struct ReceiptData {
+    invoice_uuid: String,
+    invoice_number: String,
+    invoice_type: String,
+    currency_code: String,
+    seller_name: String,
+    tax_registration_number: String,
+    tlv_qr_base64: String,
+    gross_subtotal_micros: i64,
+    total_discount_micros: i64,
+    net_taxable_micros: i64,
+    tax_micros: i64,
+    grand_total_micros: i64,
+    created_at_epoch_ms: i64,
+    signature_fingerprint: String,
+    lines: Vec<ReceiptLine>,
+    has_cash_transaction: bool,
+}
+
 const GENESIS_BLOCK: &[u8] = b"WABI_GENESIS_BLOCK";
 const MAX_INVOICE_LINES: usize = 200;
 const MAX_PAYMENT_LINES: usize = 32;
 const MAX_PARKED_CART_BYTES: usize = 512 * 1024;
 const RECEIPT_WIDTH_PIXELS: usize = 576;
+const CASH_DRAWER_PULSE: [u8; 5] = [0x1b, 0x70, 0x00, 0x19, 0xfa];
 
 #[derive(Debug, Error)]
 pub enum PosError {
@@ -1542,7 +1573,7 @@ impl PosEngine {
         let fiscal_hash: [u8; 32] = hasher.finalize().into();
         let signature = self.signer.sign_digest(&fiscal_hash)?;
         verify_signature(&verifying_key, &fiscal_hash, &signature)?;
-        let timestamp = iso8601(created_at_epoch_ms)?;
+        let timestamp = Self::iso8601(created_at_epoch_ms)?;
         let tlv_qr_base64 = encode_fiscal_tlv(
             &seller_name,
             &tax_registration_number,
@@ -2353,8 +2384,8 @@ impl PosEngine {
         signature: &[u8],
         public_key: &[u8],
     ) -> Result<String, PosError> {
-        let total_text = format_micros(total_micros);
-        let tax_text = format_micros(tax_micros);
+        let total_text = Self::format_micros(total_micros);
+        let tax_text = Self::format_micros(tax_micros);
         let fields = [
             (1_u8, seller_name.as_bytes()),
             (2, tax_registration_number.as_bytes()),
@@ -2389,44 +2420,12 @@ impl PosEngine {
         format!("{sign}{whole}.{fraction:06}")
     }
 
-    #[derive(Debug)]
-    struct ReceiptLine {
-        description: String,
-        quantity_micros: i64,
-        unit_price_micros: i64,
-        discount_micros: i64,
-        tax_micros: i64,
-        net_micros: i64,
-    }
-
-    #[derive(Debug)]
-    struct ReceiptData {
-        invoice_uuid: String,
-        invoice_number: String,
-        invoice_type: String,
-        currency_code: String,
-        seller_name: String,
-        tax_registration_number: String,
-        tlv_qr_base64: String,
-        gross_subtotal_micros: i64,
-        total_discount_micros: i64,
-        net_taxable_micros: i64,
-        tax_micros: i64,
-        grand_total_micros: i64,
-        created_at_epoch_ms: i64,
-        signature_fingerprint: String,
-        lines: Vec<ReceiptLine>,
-        has_cash_transaction: bool,
-    }
-
-    const CASH_DRAWER_PULSE: [u8; 5] = [0x1b, 0x70, 0x00, 0x19, 0xfa];
-
     fn compile_escpos_receipt(
         receipt: &ReceiptData,
         font_data: &[u8],
     ) -> Result<Vec<u8>, PosError> {
         let mut output = vec![0x1b, b'@'];
-        let timestamp = iso8601(receipt.created_at_epoch_ms)?;
+        let timestamp = Self::iso8601(receipt.created_at_epoch_ms)?;
         let label = match receipt.invoice_type.as_str() {
             "standard_tax" => "Tax invoice",
             "simplified_receipt" => "Receipt",
@@ -2446,36 +2445,37 @@ impl PosEngine {
             lines.push(line.description.clone());
             lines.push(format!(
                 "{} x {}  disc {}  tax {}",
-                format_micros(line.quantity_micros),
-                format_micros(line.unit_price_micros),
-                format_micros(line.discount_micros),
-                format_micros(line.tax_micros),
+                Self::format_micros(line.quantity_micros),
+                Self::format_micros(line.unit_price_micros),
+                Self::format_micros(line.discount_micros),
+                Self::format_micros(line.tax_micros),
             ));
             lines.push(format!(
                 "Line total: {} {}",
                 receipt.currency_code,
-                format_micros(line.net_micros)
+                Self::format_micros(line.net_micros)
             ));
         }
+
         lines.extend([
             "--------------------------------".to_owned(),
-            format!("Gross: {}", format_micros(receipt.gross_subtotal_micros)),
-            format!("Discount: {}", format_micros(receipt.total_discount_micros)),
-            format!("Taxable: {}", format_micros(receipt.net_taxable_micros)),
-            format!("Tax: {}", format_micros(receipt.tax_micros)),
+            format!("Gross: {}", Self::format_micros(receipt.gross_subtotal_micros)),
+            format!("Discount: {}", Self::format_micros(receipt.total_discount_micros)),
+            format!("Taxable: {}", Self::format_micros(receipt.net_taxable_micros)),
+            format!("Tax: {}", Self::format_micros(receipt.tax_micros)),
             format!(
                 "TOTAL {} {}",
                 receipt.currency_code,
-                format_micros(receipt.grand_total_micros)
+                Self::format_micros(receipt.grand_total_micros)
             ),
             format!("Fiscal signature: {}", receipt.signature_fingerprint),
         ]);
         for text in lines {
-            let (width, height, grayscale) = rasterize_text(&text, font_data)?;
-            output.extend_from_slice(&raster_image_command(width, height, &grayscale)?);
+            let (width, height, grayscale) = Self::rasterize_text(&text, font_data)?;
+            output.extend_from_slice(&Self::raster_image_command(width, height, &grayscale)?);
             output.extend_from_slice(&[0x0a]);
         }
-        output.extend_from_slice(&native_qr_command(receipt.tlv_qr_base64.as_bytes())?);
+        output.extend_from_slice(&Self::native_qr_command(receipt.tlv_qr_base64.as_bytes())?);
         output.extend_from_slice(&[0x1b, b'd', 3]);
         output.extend_from_slice(&[0x1d, b'V', 0x00]);
         Ok(output)
@@ -2495,7 +2495,7 @@ impl PosEngine {
         let glyph_buffer = shape(&face, &[], buffer);
         let infos = glyph_buffer.glyph_infos();
         let positions = glyph_buffer.glyph_positions();
-        let scale = FONT_SIZE / f32::from(face.units_per_em().max(1));
+        let scale = FONT_SIZE / face.units_per_em().max(1) as f32;
         let mut pen_x = 5.0_f32;
         for (info, position) in infos.iter().zip(positions.iter()) {
             let glyph_id = u16::try_from(info.glyph_id).map_err(|_| PosError::Peripheral)?;
@@ -2703,4 +2703,81 @@ impl PosEngine {
             }
         }
     }
+}
+
+fn parse_uuid(value: &str) -> Result<(), PosError> {
+    PosEngine::parse_uuid(value)
+}
+
+fn now_epoch_ms() -> i64 {
+    PosEngine::now_epoch_ms()
+}
+
+fn parse_public_key(bytes: &[u8]) -> Result<VerifyingKey, PosError> {
+    PosEngine::parse_public_key(bytes)
+}
+
+fn validate_invoice_line(line: &PosInvoiceLineInput) -> Result<(), PosError> {
+    PosEngine::validate_invoice_line(line)
+}
+
+fn validate_payment(input: &PosPaymentInput, invoice_type: InvoiceType) -> Result<(), PosError> {
+    PosEngine::validate_payment(input, invoice_type)
+}
+
+fn parse_tender_type(value: &str) -> Result<TenderType, PosError> {
+    PosEngine::parse_tender_type(value)
+}
+
+fn verify_signature(
+    verifying_key: &VerifyingKey,
+    digest: &[u8; 32],
+    signature_der: &[u8],
+) -> Result<(), PosError> {
+    PosEngine::verify_signature(verifying_key, digest, signature_der)
+}
+
+fn encode_fiscal_tlv(
+    seller_name: &str,
+    tax_registration_number: &str,
+    timestamp: &str,
+    total_micros: i64,
+    tax_micros: i64,
+    invoice_hash: &[u8; 32],
+    signature: &[u8],
+    public_key: &[u8],
+) -> Result<String, PosError> {
+    PosEngine::encode_fiscal_tlv(
+        seller_name,
+        tax_registration_number,
+        timestamp,
+        total_micros,
+        tax_micros,
+        invoice_hash,
+        signature,
+        public_key,
+    )
+}
+
+fn compile_escpos_receipt(
+    receipt: &ReceiptData,
+    font_data: &[u8],
+) -> Result<Vec<u8>, PosError> {
+    PosEngine::compile_escpos_receipt(receipt, font_data)
+}
+
+fn load_receipt_font() -> Result<Vec<u8>, PosError> {
+    PosEngine::load_receipt_font()
+}
+
+fn send_to_printer(transport: &PrinterTransport, bytes: &[u8]) -> Result<(), PosError> {
+    PosEngine::send_to_printer(transport, bytes)
+}
+
+pub fn raster_image_command(
+    width: usize,
+    height: usize,
+    grayscale: &[u8],
+) -> Result<Vec<u8>, PosError> {
+    PosEngine::raster_image_command(width, height, grayscale)
 }

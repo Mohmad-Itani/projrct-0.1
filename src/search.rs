@@ -144,7 +144,7 @@ pub fn normalize_name(value: &str) -> String {
         .map(|character| match character {
             '\u{0623}' | '\u{0625}' | '\u{0622}' => '\u{0627}',
             '\u{0629}' => '\u{0647}',
-            '\u{064A}' => '\u{0649}',
+            '\u{0649}' => '\u{064A}',
             other => other,
         })
         .filter(|character| character.is_alphanumeric())

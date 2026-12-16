@@ -126,8 +126,6 @@ use std::{
 };
 use zeroize::Zeroizing;
 
-use crate::crm;
-
 const SESSION_LIFETIME: Duration = Duration::from_secs(30 * 60);
 
 struct ActiveSession {
@@ -442,7 +440,7 @@ fn epoch_millis() -> Result<i64, AppError> {
 }
 
 #[tauri::command]
-pub fn login_user(
+fn login_user(
     state: tauri::State<'_, AppState>,
     username: String,
     password: String,
@@ -466,7 +464,7 @@ pub fn login_user(
 }
 
 #[tauri::command]
-pub fn bootstrap_owner_user(
+fn bootstrap_owner_user(
     state: tauri::State<'_, AppState>,
     username: String,
     password: String,
@@ -477,7 +475,7 @@ pub fn bootstrap_owner_user(
 }
 
 #[tauri::command]
-pub fn logout_user(
+fn logout_user(
     state: tauri::State<'_, AppState>,
     session_token: String,
 ) -> Result<(), AppError> {
@@ -491,7 +489,7 @@ pub fn logout_user(
 }
 
 #[tauri::command]
-pub fn list_clients_page(
+fn list_clients_page(
     state: tauri::State<'_, AppState>,
     session_token: String,
     limit: u32,
@@ -508,7 +506,7 @@ pub fn list_clients_page(
 }
 
 #[tauri::command]
-pub fn get_business_mode_record(
+fn get_business_mode_record(
     state: tauri::State<'_, AppState>,
     session_token: String,
 ) -> Result<String, AppError> {
@@ -517,7 +515,7 @@ pub fn get_business_mode_record(
 }
 
 #[tauri::command]
-pub fn get_client_summary_record(
+fn get_client_summary_record(
     state: tauri::State<'_, AppState>,
     session_token: String,
     client_id: String,
@@ -553,7 +551,7 @@ fn enforce_client_batch(
 }
 
 #[tauri::command]
-pub fn find_clients_by_phone_record(
+fn find_clients_by_phone_record(
     state: tauri::State<'_, AppState>,
     session_token: String,
     phone: String,
@@ -570,7 +568,7 @@ pub fn find_clients_by_phone_record(
 }
 
 #[tauri::command]
-pub fn find_clients_by_national_id_record(
+fn find_clients_by_national_id_record(
     state: tauri::State<'_, AppState>,
     session_token: String,
     national_id: String,
@@ -587,7 +585,7 @@ pub fn find_clients_by_national_id_record(
 }
 
 #[tauri::command]
-pub fn find_clients_by_email_record(
+fn find_clients_by_email_record(
     state: tauri::State<'_, AppState>,
     session_token: String,
     email: String,
@@ -603,7 +601,7 @@ pub fn find_clients_by_email_record(
 }
 
 #[tauri::command]
-pub fn search_clients(
+fn search_clients(
     state: tauri::State<'_, AppState>,
     session_token: String,
     query: String,
@@ -623,7 +621,7 @@ pub fn search_clients(
 }
 
 #[tauri::command]
-pub fn take_rfm_worker_messages(
+fn take_rfm_worker_messages(
     state: tauri::State<'_, AppState>,
     session_token: String,
 ) -> Result<Vec<RfmWorkerMessage>, AppError> {
@@ -636,7 +634,7 @@ pub fn take_rfm_worker_messages(
 }
 
 #[tauri::command]
-pub fn get_client_activity_record(
+fn get_client_activity_record(
     state: tauri::State<'_, AppState>,
     session_token: String,
     client_id: String,
@@ -661,7 +659,7 @@ pub fn get_client_activity_record(
 }
 
 #[tauri::command]
-pub fn record_client_activity(
+fn record_client_activity(
     state: tauri::State<'_, AppState>,
     session_token: String,
     client_id: String,
@@ -680,7 +678,7 @@ pub fn record_client_activity(
 }
 
 #[tauri::command]
-pub fn create_client_record(
+fn create_client_record(
     state: tauri::State<'_, AppState>,
     session_token: String,
     input: crm::NewClient,
@@ -699,7 +697,7 @@ pub fn create_client_record(
 }
 
 #[tauri::command]
-pub fn save_client_profile_record(
+fn save_client_profile_record(
     state: tauri::State<'_, AppState>,
     session_token: String,
     client_id: String,
@@ -731,7 +729,7 @@ pub fn save_client_profile_record(
 }
 
 #[tauri::command]
-pub fn get_client_profile_record(
+fn get_client_profile_record(
     state: tauri::State<'_, AppState>,
     session_token: String,
     client_id: String,
@@ -758,7 +756,7 @@ pub fn get_client_profile_record(
 }
 
 #[tauri::command]
-pub fn register_dlp_canary(
+fn register_dlp_canary(
     state: tauri::State<'_, AppState>,
     session_token: String,
 ) -> Result<String, AppError> {
@@ -778,7 +776,7 @@ pub fn register_dlp_canary(
 }
 
 #[tauri::command]
-pub fn create_scheduling_resource(
+fn create_scheduling_resource(
     app: tauri::State<'_, AppState>,
     scheduler: tauri::State<'_, AppointmentEngine>,
     session_token: String,
@@ -791,7 +789,7 @@ pub fn create_scheduling_resource(
 }
 
 #[tauri::command]
-pub fn create_service_blueprint(
+fn create_service_blueprint(
     app: tauri::State<'_, AppState>,
     scheduler: tauri::State<'_, AppointmentEngine>,
     session_token: String,
@@ -804,7 +802,7 @@ pub fn create_service_blueprint(
 }
 
 #[tauri::command]
-pub fn list_scheduling_resources(
+fn list_scheduling_resources(
     app: tauri::State<'_, AppState>,
     scheduler: tauri::State<'_, AppointmentEngine>,
     session_token: String,
@@ -814,7 +812,7 @@ pub fn list_scheduling_resources(
 }
 
 #[tauri::command]
-pub fn list_service_blueprints(
+fn list_service_blueprints(
     app: tauri::State<'_, AppState>,
     scheduler: tauri::State<'_, AppointmentEngine>,
     session_token: String,
@@ -826,7 +824,7 @@ pub fn list_service_blueprints(
 }
 
 #[tauri::command]
-pub fn find_optimal_appointment_slots(
+fn find_optimal_appointment_slots(
     app: tauri::State<'_, AppState>,
     scheduler: tauri::State<'_, AppointmentEngine>,
     session_token: String,
@@ -849,7 +847,7 @@ pub fn find_optimal_appointment_slots(
 }
 
 #[tauri::command]
-pub fn book_scheduled_appointment(
+fn book_scheduled_appointment(
     app: tauri::State<'_, AppState>,
     scheduler: tauri::State<'_, AppointmentEngine>,
     session_token: String,
@@ -865,7 +863,7 @@ pub fn book_scheduled_appointment(
 }
 
 #[tauri::command]
-pub fn list_scheduled_appointments(
+fn list_scheduled_appointments(
     app: tauri::State<'_, AppState>,
     scheduler: tauri::State<'_, AppointmentEngine>,
     session_token: String,
@@ -879,7 +877,7 @@ pub fn list_scheduled_appointments(
 }
 
 #[tauri::command]
-pub fn transition_scheduled_appointment(
+fn transition_scheduled_appointment(
     app: tauri::State<'_, AppState>,
     scheduler: tauri::State<'_, AppointmentEngine>,
     session_token: String,
@@ -901,7 +899,7 @@ pub fn transition_scheduled_appointment(
 }
 
 #[tauri::command]
-pub fn record_appointment_deposit(
+fn record_appointment_deposit(
     app: tauri::State<'_, AppState>,
     scheduler: tauri::State<'_, AppointmentEngine>,
     session_token: String,
@@ -916,7 +914,7 @@ pub fn record_appointment_deposit(
 }
 
 #[tauri::command]
-pub fn reschedule_appointment(
+fn reschedule_appointment(
     app: tauri::State<'_, AppState>,
     scheduler: tauri::State<'_, AppointmentEngine>,
     session_token: String,
@@ -935,7 +933,7 @@ pub fn reschedule_appointment(
 }
 
 #[tauri::command]
-pub fn enqueue_walkin_client(
+fn enqueue_walkin_client(
     app: tauri::State<'_, AppState>,
     scheduler: tauri::State<'_, AppointmentEngine>,
     session_token: String,
@@ -956,7 +954,7 @@ pub fn enqueue_walkin_client(
 }
 
 #[tauri::command]
-pub fn list_waiting_room_queue(
+fn list_waiting_room_queue(
     app: tauri::State<'_, AppState>,
     scheduler: tauri::State<'_, AppointmentEngine>,
     session_token: String,
@@ -968,7 +966,7 @@ pub fn list_waiting_room_queue(
 }
 
 #[tauri::command]
-pub fn set_walkin_queue_stage(
+fn set_walkin_queue_stage(
     app: tauri::State<'_, AppState>,
     scheduler: tauri::State<'_, AppointmentEngine>,
     session_token: String,
@@ -987,7 +985,7 @@ pub fn set_walkin_queue_stage(
 }
 
 #[tauri::command]
-pub fn estimate_waiting_room_times(
+fn estimate_waiting_room_times(
     app: tauri::State<'_, AppState>,
     scheduler: tauri::State<'_, AppointmentEngine>,
     session_token: String,
@@ -1008,7 +1006,7 @@ pub fn estimate_waiting_room_times(
 }
 
 #[tauri::command]
-pub fn verify_appointment_receipt_record(
+fn verify_appointment_receipt_record(
     app: tauri::State<'_, AppState>,
     scheduler: tauri::State<'_, AppointmentEngine>,
     session_token: String,
@@ -1034,7 +1032,7 @@ pub fn verify_appointment_receipt_record(
 }
 
 #[tauri::command]
-pub fn create_inventory_warehouse(
+fn create_inventory_warehouse(
     app: tauri::State<'_, AppState>,
     session_token: String,
     input: NewWarehouse,
@@ -1046,7 +1044,7 @@ pub fn create_inventory_warehouse(
 }
 
 #[tauri::command]
-pub fn create_inventory_supplier(
+fn create_inventory_supplier(
     app: tauri::State<'_, AppState>,
     session_token: String,
     input: NewSupplier,
@@ -1058,7 +1056,7 @@ pub fn create_inventory_supplier(
 }
 
 #[tauri::command]
-pub fn list_inventory_warehouses(
+fn list_inventory_warehouses(
     app: tauri::State<'_, AppState>,
     session_token: String,
 ) -> Result<Vec<WarehouseSummary>, AppError> {
@@ -1069,7 +1067,7 @@ pub fn list_inventory_warehouses(
 }
 
 #[tauri::command]
-pub fn create_inventory_product(
+fn create_inventory_product(
     app: tauri::State<'_, AppState>,
     session_token: String,
     input: NewProduct,
@@ -1081,7 +1079,7 @@ pub fn create_inventory_product(
 }
 
 #[tauri::command]
-pub fn list_inventory_products(
+fn list_inventory_products(
     app: tauri::State<'_, AppState>,
     session_token: String,
     limit: u32,
@@ -1094,7 +1092,7 @@ pub fn list_inventory_products(
 }
 
 #[tauri::command]
-pub fn add_service_consumable_bom(
+fn add_service_consumable_bom(
     app: tauri::State<'_, AppState>,
     session_token: String,
     input: NewServiceBom,
@@ -1106,7 +1104,7 @@ pub fn add_service_consumable_bom(
 }
 
 #[tauri::command]
-pub fn receive_inventory_stock(
+fn receive_inventory_stock(
     app: tauri::State<'_, AppState>,
     session_token: String,
     mut input: ReceiveStock,
@@ -1119,7 +1117,7 @@ pub fn receive_inventory_stock(
 }
 
 #[tauri::command]
-pub fn deduct_inventory_stock(
+fn deduct_inventory_stock(
     app: tauri::State<'_, AppState>,
     session_token: String,
     mut input: DeductStock,
@@ -1132,7 +1130,7 @@ pub fn deduct_inventory_stock(
 }
 
 #[tauri::command]
-pub fn record_appointment_consumable_usage(
+fn record_appointment_consumable_usage(
     app: tauri::State<'_, AppState>,
     session_token: String,
     input: ServiceConsumption,
@@ -1150,7 +1148,7 @@ pub fn record_appointment_consumable_usage(
 }
 
 #[tauri::command]
-pub fn return_inventory_to_batch(
+fn return_inventory_to_batch(
     app: tauri::State<'_, AppState>,
     session_token: String,
     batch_uuid: String,
@@ -1170,7 +1168,7 @@ pub fn return_inventory_to_batch(
 }
 
 #[tauri::command]
-pub fn transfer_inventory_batch(
+fn transfer_inventory_batch(
     app: tauri::State<'_, AppState>,
     session_token: String,
     batch_uuid: String,
@@ -1192,7 +1190,7 @@ pub fn transfer_inventory_batch(
 }
 
 #[tauri::command]
-pub fn list_inventory_batches(
+fn list_inventory_batches(
     app: tauri::State<'_, AppState>,
     session_token: String,
     product_uuid: String,
@@ -1205,7 +1203,7 @@ pub fn list_inventory_batches(
 }
 
 #[tauri::command]
-pub fn list_inventory_movements(
+fn list_inventory_movements(
     app: tauri::State<'_, AppState>,
     session_token: String,
     product_uuid: String,
@@ -1218,7 +1216,7 @@ pub fn list_inventory_movements(
 }
 
 #[tauri::command]
-pub fn forecast_inventory_replenishment(
+fn forecast_inventory_replenishment(
     app: tauri::State<'_, AppState>,
     session_token: String,
     mut request: ForecastRequest,
@@ -1231,7 +1229,7 @@ pub fn forecast_inventory_replenishment(
 }
 
 #[tauri::command]
-pub fn start_blind_inventory_stocktake(
+fn start_blind_inventory_stocktake(
     app: tauri::State<'_, AppState>,
     session_token: String,
     warehouse_uuid: String,
@@ -1247,7 +1245,7 @@ pub fn start_blind_inventory_stocktake(
 }
 
 #[tauri::command]
-pub fn list_blind_inventory_stocktake_lines(
+fn list_blind_inventory_stocktake_lines(
     app: tauri::State<'_, AppState>,
     session_token: String,
     stocktake_uuid: String,
@@ -1259,7 +1257,7 @@ pub fn list_blind_inventory_stocktake_lines(
 }
 
 #[tauri::command]
-pub fn record_blind_inventory_stocktake_count(
+fn record_blind_inventory_stocktake_count(
     app: tauri::State<'_, AppState>,
     session_token: String,
     stocktake_uuid: String,
@@ -1277,7 +1275,7 @@ pub fn record_blind_inventory_stocktake_count(
 }
 
 #[tauri::command]
-pub fn finalize_blind_inventory_stocktake(
+fn finalize_blind_inventory_stocktake(
     app: tauri::State<'_, AppState>,
     session_token: String,
     stocktake_uuid: String,
@@ -1290,7 +1288,7 @@ pub fn finalize_blind_inventory_stocktake(
 }
 
 #[tauri::command]
-pub fn scan_inventory_consumption_anomalies(
+fn scan_inventory_consumption_anomalies(
     app: tauri::State<'_, AppState>,
     session_token: String,
 ) -> Result<u32, AppError> {
@@ -1301,7 +1299,7 @@ pub fn scan_inventory_consumption_anomalies(
 }
 
 #[tauri::command]
-pub fn list_inventory_forensic_alerts(
+fn list_inventory_forensic_alerts(
     app: tauri::State<'_, AppState>,
     session_token: String,
     limit: u32,
@@ -1313,7 +1311,7 @@ pub fn list_inventory_forensic_alerts(
 }
 
 #[tauri::command]
-pub fn list_inventory_scale_ports(
+fn list_inventory_scale_ports(
     app: tauri::State<'_, AppState>,
     session_token: String,
 ) -> Result<Vec<ScalePortInfo>, AppError> {
@@ -1324,7 +1322,7 @@ pub fn list_inventory_scale_ports(
 }
 
 #[tauri::command]
-pub fn start_inventory_scale_reader(
+fn start_inventory_scale_reader(
     app: tauri::State<'_, AppState>,
     session_token: String,
     port_name: String,
@@ -1337,7 +1335,7 @@ pub fn start_inventory_scale_reader(
 }
 
 #[tauri::command]
-pub fn get_inventory_scale_status(
+fn get_inventory_scale_status(
     app: tauri::State<'_, AppState>,
     session_token: String,
 ) -> Result<ScaleStatus, AppError> {
@@ -1348,7 +1346,7 @@ pub fn get_inventory_scale_status(
 }
 
 #[tauri::command]
-pub fn stop_inventory_scale_reader(
+fn stop_inventory_scale_reader(
     app: tauri::State<'_, AppState>,
     session_token: String,
 ) -> Result<(), AppError> {
@@ -1359,7 +1357,7 @@ pub fn stop_inventory_scale_reader(
 }
 
 #[tauri::command]
-pub fn create_pos_register(
+fn create_pos_register(
     app: tauri::State<'_, AppState>,
     session_token: String,
     input: PosRegisterInput,
@@ -1371,7 +1369,7 @@ pub fn create_pos_register(
 }
 
 #[tauri::command]
-pub fn list_pos_registers(
+fn list_pos_registers(
     app: tauri::State<'_, AppState>,
     session_token: String,
 ) -> Result<Vec<PosRegisterSummary>, AppError> {
@@ -1382,7 +1380,7 @@ pub fn list_pos_registers(
 }
 
 #[tauri::command]
-pub fn list_pos_products(
+fn list_pos_products(
     app: tauri::State<'_, AppState>,
     session_token: String,
 ) -> Result<Vec<PosProductSummary>, AppError> {
@@ -1393,7 +1391,7 @@ pub fn list_pos_products(
 }
 
 #[tauri::command]
-pub fn list_pos_warehouses(
+fn list_pos_warehouses(
     app: tauri::State<'_, AppState>,
     session_token: String,
 ) -> Result<Vec<PosWarehouseSummary>, AppError> {
@@ -1404,7 +1402,7 @@ pub fn list_pos_warehouses(
 }
 
 #[tauri::command]
-pub fn configure_pos_seller(
+fn configure_pos_seller(
     app: tauri::State<'_, AppState>,
     session_token: String,
     input: SellerFiscalConfig,
@@ -1417,7 +1415,7 @@ pub fn configure_pos_seller(
 }
 
 #[tauri::command]
-pub fn open_pos_session(
+fn open_pos_session(
     app: tauri::State<'_, AppState>,
     session_token: String,
     input: OpenPosSessionInput,
@@ -1430,7 +1428,7 @@ pub fn open_pos_session(
 }
 
 #[tauri::command]
-pub fn list_open_pos_sessions(
+fn list_open_pos_sessions(
     app: tauri::State<'_, AppState>,
     session_token: String,
 ) -> Result<Vec<PosSessionSummary>, AppError> {
@@ -1441,7 +1439,7 @@ pub fn list_open_pos_sessions(
 }
 
 #[tauri::command]
-pub fn close_pos_session(
+fn close_pos_session(
     app: tauri::State<'_, AppState>,
     session_token: String,
     session_uuid: String,
@@ -1455,7 +1453,7 @@ pub fn close_pos_session(
 }
 
 #[tauri::command]
-pub fn create_pos_invoice(
+fn create_pos_invoice(
     app: tauri::State<'_, AppState>,
     session_token: String,
     request: CreatePosInvoiceRequest,
@@ -1468,7 +1466,7 @@ pub fn create_pos_invoice(
 }
 
 #[tauri::command]
-pub fn park_pos_cart(
+fn park_pos_cart(
     app: tauri::State<'_, AppState>,
     session_token: String,
     session_uuid: String,
@@ -1482,7 +1480,7 @@ pub fn park_pos_cart(
 }
 
 #[tauri::command]
-pub fn list_parked_pos_carts(
+fn list_parked_pos_carts(
     app: tauri::State<'_, AppState>,
     session_token: String,
     session_uuid: String,
@@ -1494,7 +1492,7 @@ pub fn list_parked_pos_carts(
 }
 
 #[tauri::command]
-pub fn recall_parked_pos_cart(
+fn recall_parked_pos_cart(
     app: tauri::State<'_, AppState>,
     session_token: String,
     session_uuid: String,
@@ -1507,7 +1505,7 @@ pub fn recall_parked_pos_cart(
 }
 
 #[tauri::command]
-pub fn discard_parked_pos_cart(
+fn discard_parked_pos_cart(
     app: tauri::State<'_, AppState>,
     session_token: String,
     session_uuid: String,
@@ -1520,7 +1518,7 @@ pub fn discard_parked_pos_cart(
 }
 
 #[tauri::command]
-pub fn verify_pos_invoice_chain(
+fn verify_pos_invoice_chain(
     app: tauri::State<'_, AppState>,
     session_token: String,
 ) -> Result<(), AppError> {
@@ -1531,7 +1529,7 @@ pub fn verify_pos_invoice_chain(
 }
 
 #[tauri::command]
-pub fn print_pos_invoice(
+fn print_pos_invoice(
     app: tauri::State<'_, AppState>,
     session_token: String,
     request: PrintInvoiceRequest,
@@ -1543,7 +1541,7 @@ pub fn print_pos_invoice(
 }
 
 #[tauri::command]
-pub fn calculate_pos_insurance_copay(
+fn calculate_pos_insurance_copay(
     app: tauri::State<'_, AppState>,
     session_token: String,
     gross_fee_micros: i64,
@@ -1562,7 +1560,7 @@ pub fn calculate_pos_insurance_copay(
 }
 
 #[tauri::command]
-pub fn calculate_pos_installments(
+fn calculate_pos_installments(
     app: tauri::State<'_, AppState>,
     session_token: String,
     principal_micros: i64,
@@ -1583,7 +1581,7 @@ pub fn calculate_pos_installments(
 }
 
 #[tauri::command]
-pub fn get_executive_analytics_snapshot(
+fn get_executive_analytics_snapshot(
     state: tauri::State<'_, AppState>,
     session_token: String,
 ) -> Result<ExecutiveAnalyticsSnapshot, AppError> {
@@ -1603,7 +1601,7 @@ pub fn get_executive_analytics_snapshot(
 }
 
 #[tauri::command]
-pub fn refresh_executive_daily_rollup(
+fn refresh_executive_daily_rollup(
     state: tauri::State<'_, AppState>,
     session_token: String,
     rollup_date_int: i64,
@@ -1622,7 +1620,7 @@ pub fn refresh_executive_daily_rollup(
 }
 
 #[tauri::command]
-pub fn record_staff_commission_accrual(
+fn record_staff_commission_accrual(
     state: tauri::State<'_, AppState>,
     session_token: String,
     input: CommissionAccrualInput,
@@ -1636,7 +1634,7 @@ pub fn record_staff_commission_accrual(
 }
 
 #[tauri::command]
-pub fn simulate_executive_cash_flow(
+fn simulate_executive_cash_flow(
     state: tauri::State<'_, AppState>,
     session_token: String,
     input: CashFlowSimulationInput,
@@ -1646,7 +1644,7 @@ pub fn simulate_executive_cash_flow(
 }
 
 #[tauri::command]
-pub fn evaluate_three_way_match(
+fn evaluate_three_way_match(
     state: tauri::State<'_, AppState>,
     session_token: String,
     input: MatchInput,
@@ -1656,7 +1654,7 @@ pub fn evaluate_three_way_match(
 }
 
 #[tauri::command]
-pub fn create_three_way_match(
+fn create_three_way_match(
     state: tauri::State<'_, AppState>,
     session_token: String,
     request: ThreeWayMatchRequest,
@@ -1668,7 +1666,7 @@ pub fn create_three_way_match(
 }
 
 #[tauri::command]
-pub fn rank_procurement_suppliers(
+fn rank_procurement_suppliers(
     state: tauri::State<'_, AppState>,
     session_token: String,
     criteria_matrix: [[f64; 4]; 4],
@@ -1679,7 +1677,7 @@ pub fn rank_procurement_suppliers(
 }
 
 #[tauri::command]
-pub fn calculate_client_cohort_survival(
+fn calculate_client_cohort_survival(
     state: tauri::State<'_, AppState>,
     session_token: String,
     observations: Vec<CohortObservation>,
@@ -1689,7 +1687,7 @@ pub fn calculate_client_cohort_survival(
 }
 
 #[tauri::command]
-pub fn calculate_markov_client_lifetime_value(
+fn calculate_markov_client_lifetime_value(
     state: tauri::State<'_, AppState>,
     session_token: String,
     transition_probabilities: Vec<Vec<f64>>,
@@ -1705,7 +1703,7 @@ pub fn calculate_markov_client_lifetime_value(
 }
 
 #[tauri::command]
-pub fn classify_inventory_service_demand(
+fn classify_inventory_service_demand(
     state: tauri::State<'_, AppState>,
     session_token: String,
     items: Vec<DemandItem>,
@@ -1715,7 +1713,7 @@ pub fn classify_inventory_service_demand(
 }
 
 #[tauri::command]
-pub fn list_accounting_accounts(
+fn list_accounting_accounts(
     app: tauri::State<'_, AppState>,
     session_token: String,
 ) -> Result<Vec<AccountSummary>, AppError> {
@@ -1726,7 +1724,7 @@ pub fn list_accounting_accounts(
 }
 
 #[tauri::command]
-pub fn create_accounting_account(
+fn create_accounting_account(
     app: tauri::State<'_, AppState>,
     session_token: String,
     input: NewAccount,
@@ -1739,7 +1737,7 @@ pub fn create_accounting_account(
 }
 
 #[tauri::command]
-pub fn get_accounting_rollup(
+fn get_accounting_rollup(
     app: tauri::State<'_, AppState>,
     session_token: String,
     account_uuid: String,
@@ -1753,7 +1751,7 @@ pub fn get_accounting_rollup(
 }
 
 #[tauri::command]
-pub fn create_accounting_cost_center(
+fn create_accounting_cost_center(
     app: tauri::State<'_, AppState>,
     session_token: String,
     input: NewCostCenter,
@@ -1766,7 +1764,7 @@ pub fn create_accounting_cost_center(
 }
 
 #[tauri::command]
-pub fn list_accounting_cost_centers(
+fn list_accounting_cost_centers(
     app: tauri::State<'_, AppState>,
     session_token: String,
 ) -> Result<Vec<CostCenterSummary>, AppError> {
@@ -1777,7 +1775,7 @@ pub fn list_accounting_cost_centers(
 }
 
 #[tauri::command]
-pub fn post_accounting_journal(
+fn post_accounting_journal(
     app: tauri::State<'_, AppState>,
     session_token: String,
     input: JournalInput,
@@ -1790,7 +1788,7 @@ pub fn post_accounting_journal(
 }
 
 #[tauri::command]
-pub fn get_accounting_financial_summary(
+fn get_accounting_financial_summary(
     app: tauri::State<'_, AppState>,
     session_token: String,
     start_epoch: i64,
@@ -1803,7 +1801,7 @@ pub fn get_accounting_financial_summary(
 }
 
 #[tauri::command]
-pub fn get_accounting_cash_flow_report(
+fn get_accounting_cash_flow_report(
     app: tauri::State<'_, AppState>,
     session_token: String,
     start_epoch: i64,
@@ -1816,7 +1814,7 @@ pub fn get_accounting_cash_flow_report(
 }
 
 #[tauri::command]
-pub fn get_cost_center_profitability(
+fn get_cost_center_profitability(
     app: tauri::State<'_, AppState>,
     session_token: String,
     start_epoch: i64,
@@ -1829,7 +1827,7 @@ pub fn get_cost_center_profitability(
 }
 
 #[tauri::command]
-pub fn solve_reciprocal_cost_center_allocation(
+fn solve_reciprocal_cost_center_allocation(
     app: tauri::State<'_, AppState>,
     session_token: String,
     direct_costs_micros: Vec<i64>,
@@ -1844,7 +1842,7 @@ pub fn solve_reciprocal_cost_center_allocation(
 }
 
 #[tauri::command]
-pub fn list_accounting_journals(
+fn list_accounting_journals(
     app: tauri::State<'_, AppState>,
     session_token: String,
     limit: u32,
@@ -1856,7 +1854,7 @@ pub fn list_accounting_journals(
 }
 
 #[tauri::command]
-pub fn submit_expense_voucher(
+fn submit_expense_voucher(
     app: tauri::State<'_, AppState>,
     session_token: String,
     input: ExpenseVoucherInput,
@@ -1869,7 +1867,7 @@ pub fn submit_expense_voucher(
 }
 
 #[tauri::command]
-pub fn list_expense_vouchers(
+fn list_expense_vouchers(
     app: tauri::State<'_, AppState>,
     session_token: String,
     limit: u32,
@@ -1881,7 +1879,7 @@ pub fn list_expense_vouchers(
 }
 
 #[tauri::command]
-pub fn approve_expense_voucher(
+fn approve_expense_voucher(
     app: tauri::State<'_, AppState>,
     session_token: String,
     expense_uuid: String,
@@ -1894,7 +1892,7 @@ pub fn approve_expense_voucher(
 }
 
 #[tauri::command]
-pub fn post_expense_voucher(
+fn post_expense_voucher(
     app: tauri::State<'_, AppState>,
     session_token: String,
     expense_uuid: String,
@@ -1907,7 +1905,7 @@ pub fn post_expense_voucher(
 }
 
 #[tauri::command]
-pub fn pay_expense_voucher(
+fn pay_expense_voucher(
     app: tauri::State<'_, AppState>,
     session_token: String,
     expense_uuid: String,
@@ -1929,7 +1927,7 @@ pub fn pay_expense_voucher(
 }
 
 #[tauri::command]
-pub fn create_fixed_asset(
+fn create_fixed_asset(
     app: tauri::State<'_, AppState>,
     session_token: String,
     input: FixedAssetInput,
@@ -1942,7 +1940,7 @@ pub fn create_fixed_asset(
 }
 
 #[tauri::command]
-pub fn list_fixed_assets(
+fn list_fixed_assets(
     app: tauri::State<'_, AppState>,
     session_token: String,
 ) -> Result<Vec<FixedAssetSummary>, AppError> {
@@ -1953,7 +1951,7 @@ pub fn list_fixed_assets(
 }
 
 #[tauri::command]
-pub fn run_fixed_asset_depreciation(
+fn run_fixed_asset_depreciation(
     app: tauri::State<'_, AppState>,
     session_token: String,
     accounting_period_id: String,
@@ -1967,7 +1965,7 @@ pub fn run_fixed_asset_depreciation(
 }
 
 #[tauri::command]
-pub fn seal_accounting_period(
+fn seal_accounting_period(
     app: tauri::State<'_, AppState>,
     session_token: String,
     accounting_period_id: String,
@@ -1980,7 +1978,7 @@ pub fn seal_accounting_period(
 }
 
 #[tauri::command]
-pub fn verify_accounting_period(
+fn verify_accounting_period(
     app: tauri::State<'_, AppState>,
     session_token: String,
     accounting_period_id: String,
@@ -1992,7 +1990,7 @@ pub fn verify_accounting_period(
 }
 
 #[tauri::command]
-pub fn get_accounting_merkle_proof(
+fn get_accounting_merkle_proof(
     app: tauri::State<'_, AppState>,
     session_token: String,
     accounting_period_id: String,
@@ -2005,7 +2003,7 @@ pub fn get_accounting_merkle_proof(
 }
 
 #[tauri::command]
-pub fn list_unreconciled_bank_candidates(
+fn list_unreconciled_bank_candidates(
     app: tauri::State<'_, AppState>,
     session_token: String,
     bank_account_uuid: String,
@@ -2025,7 +2023,7 @@ pub fn list_unreconciled_bank_candidates(
 }
 
 #[tauri::command]
-pub fn reconcile_bank_statement_subset(
+fn reconcile_bank_statement_subset(
     app: tauri::State<'_, AppState>,
     session_token: String,
     bank_account_uuid: String,
@@ -2051,7 +2049,7 @@ pub fn reconcile_bank_statement_subset(
 }
 
 #[tauri::command]
-pub fn get_accounting_benford_report(
+fn get_accounting_benford_report(
     app: tauri::State<'_, AppState>,
     session_token: String,
     approval_threshold_micros: i64,
@@ -2063,7 +2061,7 @@ pub fn get_accounting_benford_report(
 }
 
 #[tauri::command]
-pub fn post_pos_invoice_to_ledger(
+fn post_pos_invoice_to_ledger(
     app: tauri::State<'_, AppState>,
     session_token: String,
     invoice_uuid: String,
@@ -2076,7 +2074,7 @@ pub fn post_pos_invoice_to_ledger(
 }
 
 #[tauri::command]
-pub fn post_inventory_movement_to_ledger(
+fn post_inventory_movement_to_ledger(
     app: tauri::State<'_, AppState>,
     session_token: String,
     movement_uuid: String,
@@ -2089,7 +2087,7 @@ pub fn post_inventory_movement_to_ledger(
 }
 
 #[tauri::command]
-pub fn record_accounting_ar_receipt(
+fn record_accounting_ar_receipt(
     app: tauri::State<'_, AppState>,
     session_token: String,
     source_document_uuid: String,
@@ -2113,7 +2111,7 @@ pub fn record_accounting_ar_receipt(
 }
 
 #[tauri::command]
-pub fn list_revenue_package_blueprints(
+fn list_revenue_package_blueprints(
     app: tauri::State<'_, AppState>,
     session_token: String,
 ) -> Result<Vec<PackageBlueprintSummary>, AppError> {
@@ -2124,7 +2122,7 @@ pub fn list_revenue_package_blueprints(
 }
 
 #[tauri::command]
-pub fn create_revenue_package_blueprint(
+fn create_revenue_package_blueprint(
     app: tauri::State<'_, AppState>,
     session_token: String,
     input: PackageBlueprintInput,
@@ -2136,7 +2134,7 @@ pub fn create_revenue_package_blueprint(
 }
 
 #[tauri::command]
-pub fn issue_revenue_package_wallet(
+fn issue_revenue_package_wallet(
     app: tauri::State<'_, AppState>,
     session_token: String,
     package_uuid: String,
@@ -2150,7 +2148,7 @@ pub fn issue_revenue_package_wallet(
 }
 
 #[tauri::command]
-pub fn list_client_package_wallets(
+fn list_client_package_wallets(
     app: tauri::State<'_, AppState>,
     session_token: String,
     client_uuid: String,
@@ -2162,7 +2160,7 @@ pub fn list_client_package_wallets(
 }
 
 #[tauri::command]
-pub fn redeem_revenue_package_units(
+fn redeem_revenue_package_units(
     app: tauri::State<'_, AppState>,
     session_token: String,
     input: PackageRedemptionInput,
@@ -2175,7 +2173,7 @@ pub fn redeem_revenue_package_units(
 }
 
 #[tauri::command]
-pub fn refund_revenue_package_wallet(
+fn refund_revenue_package_wallet(
     app: tauri::State<'_, AppState>,
     session_token: String,
     wallet_uuid: String,
@@ -2195,7 +2193,7 @@ pub fn refund_revenue_package_wallet(
 }
 
 #[tauri::command]
-pub fn issue_revenue_voucher(
+fn issue_revenue_voucher(
     app: tauri::State<'_, AppState>,
     session_token: String,
     input: IssueVoucherInput,
@@ -2208,7 +2206,7 @@ pub fn issue_revenue_voucher(
 }
 
 #[tauri::command]
-pub fn redeem_revenue_voucher(
+fn redeem_revenue_voucher(
     app: tauri::State<'_, AppState>,
     session_token: String,
     serial: String,
@@ -2223,7 +2221,7 @@ pub fn redeem_revenue_voucher(
 }
 
 #[tauri::command]
-pub fn solve_revenue_promotions(
+fn solve_revenue_promotions(
     app: tauri::State<'_, AppState>,
     session_token: String,
     cart: Vec<PromotionCartLine>,
@@ -2234,7 +2232,7 @@ pub fn solve_revenue_promotions(
 }
 
 #[tauri::command]
-pub fn create_revenue_promotion_rule(
+fn create_revenue_promotion_rule(
     app: tauri::State<'_, AppState>,
     session_token: String,
     input: PromotionRuleInput,
@@ -2246,7 +2244,7 @@ pub fn create_revenue_promotion_rule(
 }
 
 #[tauri::command]
-pub fn list_revenue_promotion_rules(
+fn list_revenue_promotion_rules(
     app: tauri::State<'_, AppState>,
     session_token: String,
 ) -> Result<Vec<PromotionRuleSummary>, AppError> {
@@ -2257,7 +2255,7 @@ pub fn list_revenue_promotion_rules(
 }
 
 #[tauri::command]
-pub fn calculate_revenue_yield_price(
+fn calculate_revenue_yield_price(
     app: tauri::State<'_, AppState>,
     session_token: String,
     base_price_micros: i64,
@@ -2280,7 +2278,7 @@ pub fn calculate_revenue_yield_price(
 }
 
 #[tauri::command]
-pub fn apply_revenue_loyalty_event(
+fn apply_revenue_loyalty_event(
     app: tauri::State<'_, AppState>,
     session_token: String,
     input: LoyaltyEventInput,
@@ -2293,7 +2291,7 @@ pub fn apply_revenue_loyalty_event(
 }
 
 #[tauri::command]
-pub fn get_revenue_loyalty_wallet(
+fn get_revenue_loyalty_wallet(
     app: tauri::State<'_, AppState>,
     session_token: String,
     client_uuid: String,
@@ -2305,7 +2303,7 @@ pub fn get_revenue_loyalty_wallet(
 }
 
 #[tauri::command]
-pub fn refresh_revenue_association_rules(
+fn refresh_revenue_association_rules(
     app: tauri::State<'_, AppState>,
     session_token: String,
     minimum_support: f64,
@@ -2318,7 +2316,7 @@ pub fn refresh_revenue_association_rules(
 }
 
 #[tauri::command]
-pub fn recommend_revenue_associated_items(
+fn recommend_revenue_associated_items(
     app: tauri::State<'_, AppState>,
     session_token: String,
     antecedent_uuids: Vec<String>,

@@ -751,6 +751,7 @@ export default function ClientDossier({
 }) {
   const [profile, setProfile] = useState<ClientProfileInput | null>(null);
   const [events, setEvents] = useState<ClientEvent[]>([]);
+  const [activityError, setActivityError] = useState("");
   const [activeTab, setActiveTab] = useState<Tab>("overview");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -764,7 +765,10 @@ export default function ClientDossier({
     setLoading(true);
     setError("");
     setProfile(null);
+    setEvents([]);
+    setActivityError("");
     setActiveTab("overview");
+    setSaved(false);
     api
       .profile(session.session_token, client.client_id)
       .then((result) => {
@@ -781,8 +785,8 @@ export default function ClientDossier({
       .then((result) => {
         if (active) setEvents(result);
       })
-      .catch(() => {
-        if (active) setEvents([]);
+      .catch((reason: unknown) => {
+        if (active) setActivityError(reason instanceof Error ? reason.message : String(reason));
       });
     return () => {
       active = false;
@@ -877,6 +881,11 @@ export default function ClientDossier({
           ))}
         </nav>
         <div className="dossier-content">
+          {activityError && (
+            <p className="error-banner mb-4" role="alert">
+              Activity history is unavailable: {activityError}
+            </p>
+          )}
           {loading ? (
             <div className="empty-inline">Loading protected profile…</div>
           ) : !currentProfile && error ? (
@@ -922,7 +931,7 @@ export default function ClientDossier({
               tab={activeTab}
             />
           )}
-          {error && <p className="error-banner mt-5">{error}</p>}
+          {error && <p className="error-banner mt-5" role="alert">{error}</p>}
           {saved && <p className="success-banner mt-5">Changes saved locally.</p>}
           {profile && (
             <div className="mt-6 border-t border-slate-200/70 pt-5 dark:border-white/10">
