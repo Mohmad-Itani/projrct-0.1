@@ -1,4 +1,4 @@
-# Wabi core
+# Wabi core - projrct-0.1
 
 This repository contains the Rust and React foundation for Wabi's offline,
 SQLCipher-backed licensing, authentication, customer, scheduling, inventory,
